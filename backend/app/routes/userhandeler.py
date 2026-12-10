@@ -10,7 +10,7 @@ from typing import Literal
 from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 from bson.errors import InvalidId
-
+from pymongo.errors import DuplicateKeyError
 from datetime import datetime , date , timezone
 
 
@@ -31,10 +31,12 @@ async def insert_User(request: Request, payload: UserCreate):
     user["CreatedAt"] = datetime.now(timezone.utc)
     if len(user["username"] ) <1:
         raise HTTPException(status_code=400, detail="enter a valid username")
-    
-    result = await request.app.mongodb["Users"].insert_one(user)
-    inserted_user = await request.app.mongodb["Users"].find_one({"_id": result.inserted_id})
-    return inserted_user
+    try:
+        result = await request.app.mongodb["Users"].insert_one(user)
+        inserted_user = await request.app.mongodb["Users"].find_one({"_id": result.inserted_id})
+        return inserted_user
+    except DuplicateKeyError:
+        raise HTTPException(status_code=409, detail="User with this username already exists")
 
 @router.get("/display/all", response_model=list[models.Users])
 async def display_users(request : Request):
