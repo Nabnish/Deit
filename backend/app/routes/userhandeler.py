@@ -53,3 +53,14 @@ async def display_user(user_id : str , request : Request):
         if not result :
             raise HTTPException(status_code=404 , detail="users not found")
         return result  
+
+@router.delete("/delete/{user_id}", response_model=dict)
+async def delete_user(user_id : str, request: Request):
+    try:
+        uid = ObjectId(user_id)
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid id")
+    result =  await request.app.mongodb["Users"].delete_one({"_id":uid})
+    if result.deleted_count == 0 :
+        raise HTTPException(status_code=404 , detail="users not found")
+    return {"message" : "successfully deleted"}
