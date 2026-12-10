@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from typing import Literal
 from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
-
+from bson.errors import InvalidId
 
 from datetime import datetime , date , timezone
 
@@ -43,3 +43,13 @@ async def display_users(request : Request):
         raise HTTPException(status_code=404 , detail="users not found")
     return result    
 
+@router.get("/display/{user_id}", response_model=models.Users)
+async def display_user(user_id : str , request : Request):
+        try:
+            uid = ObjectId(user_id)
+        except InvalidId:
+            raise HTTPException(status_code=400, detail="Invalid id")
+        result = await request.app.mongodb["Users"].find_one({"_id": uid})
+        if not result :
+            raise HTTPException(status_code=404 , detail="users not found")
+        return result  
