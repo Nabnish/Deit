@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import os
-from .routes import userhandeler
+from .routes import userhandeler, clienthandeler
 
 
 
@@ -48,3 +48,4 @@ def health_check():
 
 
 app.include_router(userhandeler.router)
+app.include_router(clienthandeler.router)
