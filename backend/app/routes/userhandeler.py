@@ -35,5 +35,11 @@ async def insert_User(request: Request, payload: UserCreate):
     result = await request.app.mongodb["Users"].insert_one(user)
     inserted_user = await request.app.mongodb["Users"].find_one({"_id": result.inserted_id})
     return inserted_user
-    
+
+@router.get("/display/all", response_model=list[models.Users])
+async def display_users(request : Request):
+    result = await request.app.mongodb["Users"].find().to_list(None)
+    if not result :
+        raise HTTPException(status_code=404 , detail="users not found")
+    return result    
 
