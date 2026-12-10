@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import os
-
+from .routes import userhandeler
 
 
 
@@ -46,3 +46,5 @@ def main():
 def health_check():
     return {"health":"okok"}
 
+
+app.include_router(userhandeler.router)

@@ -1,0 +1,39 @@
+from fastapi import APIRouter, Depends, HTTPException, Request
+from bson import ObjectId
+from pydantic import BaseModel,Field
+from typing import List
+from ..model import models
+import os
+import httpx
+from fastapi import APIRouter, HTTPException, Request
+from typing import Literal
+from typing import Annotated, Literal
+from pydantic import BaseModel, StringConstraints
+
+
+from datetime import datetime , date , timezone
+
+
+
+router = APIRouter(prefix="/api/v1/users",tags=["users"])
+
+
+class UserCreate(BaseModel):
+    username:  Annotated[str, StringConstraints(strip_whitespace=True)]
+    password: str
+    role: Literal["admin","client"]
+
+
+@router.post("/insert",response_model = models.Users)
+async def insert_User(request: Request, payload: UserCreate):
+  
+    user = payload.model_dump()
+    user["CreatedAt"] = datetime.now(timezone.utc)
+    if len(user["username"] ) <1:
+        raise HTTPException(status_code=400, detail="enter a valid username")
+    
+    result = await request.app.mongodb["Users"].insert_one(user)
+    inserted_user = await request.app.mongodb["Users"].find_one({"_id": result.inserted_id})
+    return inserted_user
+    
+
