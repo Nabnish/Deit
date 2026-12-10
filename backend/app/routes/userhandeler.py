@@ -19,9 +19,9 @@ router = APIRouter(prefix="/api/v1/users",tags=["users"])
 
 
 class UserCreate(BaseModel):
-    username:  Annotated[str, StringConstraints(strip_whitespace=True)]
-    password: str
-    role: Literal["admin","client"]
+    username:  Annotated[str, StringConstraints(strip_whitespace=True)] | None = None
+    password: str | None = None
+    role: Literal["admin","client"] | None = None
 
 
 @router.post("/insert",response_model = models.Users)
@@ -64,3 +64,15 @@ async def delete_user(user_id : str, request: Request):
     if result.deleted_count == 0 :
         raise HTTPException(status_code=404 , detail="users not found")
     return {"message" : "successfully deleted"}
+
+@router.put("/update/{user_id}", response_model = models.Users)
+async def update_user(user_id: str, request : Request,  payload : UserCreate):
+    try:
+        uid = ObjectId(user_id)
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid id")
+    updated_result = await request.app.mongodb["Users"].update_one({"_id": uid}, {"$set": payload.dict(exclude_unset=True)})
+    if updated_result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found or no update needed")
+    updated_user = await request.app.mongodb["Users"].find_one({"_id": uid})
+    return updated_user
