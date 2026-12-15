@@ -100,9 +100,22 @@ class ClientUpdate(BaseModel):
 
 
 class  food(BaseModel):
-    id: str
-    title: str
-    quantity: int
-    ingredients: list[str]
-    recipe: str
+    id: PyObjectId = Field(alias="_id")
+    title: str 
+    quantity: int | None = None
+    ingredients: list[str] | None = None
+    recipe: str | None = None
+    createdAt : datetime
+
+class FoodCreate(BaseModel):
+    title: str 
+    quantity: int | None = None
+    ingredients: list[str] | None = None
+    recipe: str | None = None
+    
+class FoodUpdate(BaseModel):
+    title: str | None = None
+    quantity: int | None = None
+    ingredients: list[str] | None = None
+    recipe: str | None = None
     
