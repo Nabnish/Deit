@@ -31,7 +31,7 @@ async def display_food(food_id : str , request: Request):
             fid = ObjectId(food_id)
         except InvalidId:
             raise HTTPException(status_code=400, detail="Invalid id")
-        result = await request.app.mongodb["Client"].find_one({"_id": fid})
+        result = await request.app.mongodb["food"].find_one({"_id": fid})
         if not result :
             raise HTTPException(status_code=404 , detail="Food item not found")
         return result  
@@ -41,14 +41,14 @@ async def display_food(food_id : str , request: Request):
 async def create_food(request : Request , payload : models.FoodCreate):
      food = payload.model_dump(mode = 'json')
      food["createdAt"] = datetime.now(timezone.utc)
-     if len(food["title"]<=0):
+     if len(food["title"]) <=0  :
           raise HTTPException(status_code=400 ,  detail= "Enter valid title")
      result  = await request.app.mongodb["food"].insert_one(food)
      
      inserted_result  = await  request.app.mongodb["food"].find_one({"_id": result.inserted_id})
      return inserted_result
 
-@router.put("update/{food_id}", response_model = models.food)
+@router.put("/update/{food_id}", response_model = models.food)
 async def update_food( request : Request, payload : models.FoodUpdate , food_id: str):
       try:
                  fid = ObjectId(food_id)
@@ -61,7 +61,7 @@ async def update_food( request : Request, payload : models.FoodUpdate , food_id:
       updated_food = await request.app.mongodb["food"].find_one({"_id": fid})
       return updated_food
 
-@router.delete("delete/{food_id}", response_model = dict)
+@router.delete("/delete/{food_id}", response_model = dict)
 async def delete_food(request  : Request , food_id  : str):
       try:
                        fid = ObjectId(food_id)
