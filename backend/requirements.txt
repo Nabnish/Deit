@@ -3,3 +3,6 @@ uvicorn[standard]
 httpx
 motor
 dnspython
+pwdlib[argon2]
+python-multipart
+python-jose[cryptography]

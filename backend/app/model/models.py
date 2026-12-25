@@ -13,9 +13,13 @@ PyObjectId = Annotated[str, BeforeValidator(str)]
 class Users(BaseModel):
     id: PyObjectId = Field(alias="_id")
     username: str
-    password: str
+    password_hash: str
     role: Literal["admin","client"]
     CreatedAt : datetime
+
+class token(BaseModel):
+    access_token : str
+    token_type : str
 
 class specs(BaseModel):
     allergy: str |  None = None
