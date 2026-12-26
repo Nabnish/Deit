@@ -3,9 +3,19 @@ import os
 from .routes import userhandeler, clienthandeler, foodhandeler
 
 
+from fastapi.security import OAuth2PasswordRequestForm 
+from .model import models
+from .auth import create_access_token , hash_password,verify_access_token,verify_password, oauth2_scheme
+from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Annotated
+from fastapi import Depends,HTTPException,status, Request
+from .model import models
+from pydantic import Field 
+from bson import ObjectId
 
 from motor.motor_asyncio import AsyncIOMotorClient
-
+from datetime import datetime , date , timezone , timedelta
+import re
 
 from contextlib import asynccontextmanager
 
@@ -45,6 +55,36 @@ def main():
 @app.get("/health")
 def health_check():
     return {"health":"okok"}
+
+@app.post("api/v1/token", response_model=models.token)
+async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], request : Request):
+    result = await request.app.mongodb["Users"].find_one({"username": {"$regex": f"^{re.escape(form_data.username)}$", "$options": "i"}})
+
+    if not result or not verify_password(form_data.password, result["password_hash"]):
+        raise HTTPException(
+            status_code=400,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+ 
+    access_token_expires = timedelta(minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")))
+    access_token = create_access_token(
+        data={"sub": str(result["_id"])},
+        expires_delta=access_token_expires,
+    )
+    return models.token(access_token=access_token, token_type="bearer")
+
+
+@app.get("/me", response_model=models.Users)
+async def display_me(token: Annotated[str, Depends(oauth2_scheme)], request : Request):
+    user_id = verify_access_token(token)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail= "unauthorized")
+    result = await request.app.mongodb["Users"].find_one({"_id":ObjectId(user_id)})
+    if result is None:
+        raise HTTPException(status_code=404, detail="user not found")
+    return result
 
 
 app.include_router(userhandeler.router)

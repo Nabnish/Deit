@@ -3,10 +3,14 @@ from jose import JWTError, jwt
 from pwdlib import PasswordHash 
 from datetime import UTC , datetime, timedelta
 import os
-
+from typing import Annotated
+from fastapi import Depends,HTTPException,status, Request
+from .model import models
+from pydantic import Field 
+from bson import ObjectId
 
 password_hash = PasswordHash.recommended()
-oauth2_scheme  = OAuth2PasswordBearer(tokenUrl="api/v1/users/token")
+oauth2_scheme  = OAuth2PasswordBearer(tokenUrl="api/v1/token")
 
 def hash_password(password:str) ->  str:
     return password_hash.hash(password)
@@ -46,3 +50,44 @@ def verify_access_token(token: str) -> str | None:
         return None
     else:
         return payload.get("sub")
+
+async def get_current_user(
+    token: Annotated[str, Depends(oauth2_scheme)],
+    request : Request
+) -> models.Users:
+    user_id = verify_access_token(token)
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        user_object_id = ObjectId(user_id)
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    result = await request.app.mongodb["Users"].find_one({"_id":user_object_id})
+    
+    if not result:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return result
+
+
+CurrentUser = Annotated[models.Users, Depends(get_current_user)]
+
+def admin_gateway(currentuser : CurrentUser):
+    if currentuser["role"] == "admin":
+        return currentuser
+    elif currentuser["role"] == "client":
+        raise HTTPException(status_code=403 ,  detail= "unauthorized")
+    else:
+        raise HTTPException(status_code=403 , detail="invalid role")

@@ -13,9 +13,9 @@ from bson.errors import InvalidId
 from pymongo.errors import DuplicateKeyError
 from datetime import datetime , date , timezone
 
+from ..auth import admin_gateway
 
-
-router = APIRouter(prefix="/api/v1/food",tags=["food"])
+router = APIRouter(prefix="/api/v1/food",tags=["food"] , dependencies =[Depends(admin_gateway)])
 
 @router.get("/display/all",  response_model= list[models.food])
 async def display_foods(request : Request):
