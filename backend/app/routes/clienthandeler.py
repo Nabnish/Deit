@@ -23,6 +23,13 @@ async def insert_Client(request: Request, payload: models.ClientCreate):
   
     client = payload.model_dump(mode="json")
     client["CreatedAt"] = datetime.now(timezone.utc)
+    try:
+        client["user_id"] = ObjectId(client["user_id"])
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid user id")
+    check = await request.app.mongodb["Users"].find_one({"_id": client["user_id"]})
+    if check is None:
+        raise HTTPException(status_code=404, detail="user doesn't exist")
     if len(client["name"] ) <1:
         raise HTTPException(status_code=400, detail="enter a valid name")
     try:

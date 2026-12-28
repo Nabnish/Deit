@@ -76,7 +76,7 @@ async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm,
     return models.token(access_token=access_token, token_type="bearer")
 
 
-@app.get("/me", response_model=models.Users)
+@app.get("/api/v1/me", response_model=models.UsersPublic)
 async def display_me(token: Annotated[str, Depends(oauth2_scheme)], request : Request):
     user_id = verify_access_token(token)
     if user_id is None:

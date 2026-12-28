@@ -40,6 +40,7 @@ class Duration(BaseModel):
 
 class Client(BaseModel):
     id: PyObjectId = Field(alias="_id")
+    name: str
     user_id :PyObjectId 
     age: int
     weight_records: weight

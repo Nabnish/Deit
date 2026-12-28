@@ -18,14 +18,14 @@ from ..auth import admin_gateway , CurrentUser
 router = APIRouter(prefix="/api/v1/me",tags=["me"] )
 
 
-@router.get("/client")
-async def get_client(client_id : str , request : Request , currentuser: CurrentUser):
-        try:
-            cid = ObjectId(currentuser["_id"])
-        except InvalidId:
-            raise HTTPException(status_code=400, detail="Invalid id")
-        result = await request.app.mongodb["Client"].find_one({"_id": cid})
-        if not result :
-            raise HTTPException(status_code=404 , detail="client not found")
-        return result  
+@router.get("/client", response_model=models.Client)
+async def get_client( request : Request , currentuser: CurrentUser):
+    try:
+        cid = ObjectId(currentuser["_id"])
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid id")
+    result = await request.app.mongodb["Client"].find_one({"user_id": cid})
+    if not result :
+        raise HTTPException(status_code=404 , detail="client not found")
+    return result  
 

@@ -13,11 +13,23 @@ PyObjectId = Annotated[str, BeforeValidator(str)]
 
 class Users(BaseModel):
     id: PyObjectId = Field(alias="_id")
+  
     username: str
     password_hash: str
+    role: Literal["admin","client"]
+    CreatedAt : datetime
+
+class UsersPublic(BaseModel):
+    id: PyObjectId = Field(alias="_id")
+    
+    username: str
+
     role: Literal["admin","client"]
     CreatedAt : datetime
 
 class token(BaseModel):
     access_token : str
     token_type : str
+class UsersUpdate(BaseModel):
+    username:str | None = None
+    password_hash : str | None = None

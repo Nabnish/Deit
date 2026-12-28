@@ -23,12 +23,12 @@ router = APIRouter(prefix="/api/v1/users",tags=["users"] , dependencies =[Depend
 
 
 class UserCreate(BaseModel):
-    username:  Annotated[str, StringConstraints(strip_whitespace=True)] | None = None
-    password: str | None = None
-    role: Literal["admin","client"] | None = None
+    username:  Annotated[str, StringConstraints(strip_whitespace=True)] 
+    password_hash: str 
+    role: Literal["admin","client"] 
 
 
-@router.post("/insert",response_model = models.Users)
+@router.post("/insert",response_model = dict)
 async def insert_User(request: Request, payload: UserCreate):
   
     user = payload.model_dump()
@@ -39,21 +39,24 @@ async def insert_User(request: Request, payload: UserCreate):
     if check:
         raise HTTPException(status_code=400, detail="username already taken")
     try:
-        user["password"] = hash_password(user["password"])
+        user["password_hash"] = hash_password(user["password_hash"])
         result = await request.app.mongodb["Users"].insert_one(user)
-        inserted_user = await request.app.mongodb["Users"].find_one({"_id": result.inserted_id})
-        return inserted_user
+        if result:
+            return {"message" : "successfully created"}
+        else:
+            raise HTTPException(status_code=405 , detail="error creating an account, try again")
     except DuplicateKeyError:
         raise HTTPException(status_code=409, detail="User with this username already exists")
 
-@router.get("/display/all", response_model=list[models.Users] )
+@router.get("/display/all", response_model=list[models.UsersPublic] )
 async def display_users(request : Request):
     result = await request.app.mongodb["Users"].find().to_list(None)
     if not result :
         raise HTTPException(status_code=404 , detail="users not found")
+  
     return result    
 
-@router.get("/display/{user_id}", response_model=models.Users)
+@router.get("/display/{user_id}", response_model=models.UsersPublic)
 async def display_user(user_id : str , request : Request):
         try:
             uid = ObjectId(user_id)
@@ -62,6 +65,7 @@ async def display_user(user_id : str , request : Request):
         result = await request.app.mongodb["Users"].find_one({"_id": uid})
         if not result :
             raise HTTPException(status_code=404 , detail="users not found")
+       
         return result  
 
 @router.delete("/delete/{user_id}", response_model=dict)
@@ -75,14 +79,17 @@ async def delete_user(user_id : str, request: Request):
         raise HTTPException(status_code=404 , detail="users not found")
     return {"message" : "successfully deleted"}
 
-@router.put("/update/{user_id}", response_model = models.Users)
-async def update_user(user_id: str, request : Request,  payload : UserCreate):
+@router.put("/update/{user_id}", response_model = dict)
+async def update_user(user_id: str, request : Request,  payload : models.UsersUpdate):
     try:
         uid = ObjectId(user_id)
     except InvalidId:
         raise HTTPException(status_code=400, detail="Invalid id")
-    updated_result = await request.app.mongodb["Users"].update_one({"_id": uid}, {"$set": payload.dict(exclude_unset=True)})
+    user = payload.model_dump(exclude_unset=True, exclude_none=True)
+    if "password_hash" in user:
+        user["password_hash"] = hash_password(user["password_hash"])
+    updated_result = await request.app.mongodb["Users"].update_one({"_id": uid}, {"$set": user})
     if updated_result.modified_count == 0:
         raise HTTPException(status_code=404, detail="User not found or no update needed")
-    updated_user = await request.app.mongodb["Users"].find_one({"_id": uid})
-    return updated_user
+    return {"message" : "updated successfully"}
+    
