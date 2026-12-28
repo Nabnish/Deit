@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import os
-from .routes import userhandeler, clienthandeler, foodhandeler
+from .routes import userhandeler, clienthandeler, foodhandeler , mehandeler
 
 
 from fastapi.security import OAuth2PasswordRequestForm 
@@ -56,7 +56,7 @@ def main():
 def health_check():
     return {"health":"okok"}
 
-@app.post("api/v1/token", response_model=models.token)
+@app.post("/api/v1/token", response_model=models.token)
 async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], request : Request):
     result = await request.app.mongodb["Users"].find_one({"username": {"$regex": f"^{re.escape(form_data.username)}$", "$options": "i"}})
 
@@ -90,3 +90,4 @@ async def display_me(token: Annotated[str, Depends(oauth2_scheme)], request : Re
 app.include_router(userhandeler.router)
 app.include_router(clienthandeler.router)
 app.include_router(foodhandeler.router)
+app.include_router(mehandeler.router)
