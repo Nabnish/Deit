@@ -11,23 +11,57 @@ from .foodmodels import *
 
 PyObjectId: TypeAlias = Annotated[str, BeforeValidator(str)]
 
-class day(BaseModel):
+class Day(BaseModel):
     id: PyObjectId = Field(alias="_id")
     day_name : str
     day_date : date
-    Early_morning : food  | None = None
-    Breakfast : food | None = None
-    Mid_meal: food | None = None
-    Lunch: food | None = None
-    Evening_tea: food | None = None
-    Evening_snacks: food | None = None
-    Dinner: food | None = None
-    Post_dinner: food | None = None
-    Pre_workout : food | None = None
-    Post_workout: food | None = None
+    Early_morning : List[food]  | None = None
+    Breakfast : List[food] | None = None
+    Mid_meal: List[food] | None = None
+    Lunch: List[food] | None = None
+    Evening_tea: List[food] | None = None
+    Evening_snacks: List[food] | None = None
+    Dinner: List[food] | None = None
+    Post_dinner: List[food] | None = None
+    Pre_workout : List[food] | None = None
+    Post_workout: List[food] | None = None
 
-class diet_table(BaseModel):
+class Diet_table(BaseModel):
     id: PyObjectId = Field(alias="_id")
-    diet_list : List[day]
+    client_id : PyObjectId
+    diet_list : List[Day]
+
+class DayCreate(BaseModel):
+    day_name : str
+    day_date : date
+    Early_morning : List[food]  | None = None
+    Breakfast : List[food] | None = None
+    Mid_meal: List[food] | None = None
+    Lunch: List[food] | None = None
+    Evening_tea: List[food] | None = None
+    Evening_snacks: List[food] | None = None
+    Dinner: List[food] | None = None
+    Post_dinner: List[food] | None = None
+    Pre_workout : List[food] | None = None
+    Post_workout: List[food] | None = None
+
+class DayUpdate(BaseModel):
+    day_name : str | None =  None
+    day_date : date | None= None
+    Early_morning : List[food]  | None = None
+    Breakfast : List[food] | None = None
+    Mid_meal: List[food] | None = None
+    Lunch: List[food] | None = None
+    Evening_tea: List[food] | None = None
+    Evening_snacks: List[food] | None = None
+    Dinner: List[food] | None = None
+    Post_dinner: List[food] | None = None
+    Pre_workout : List[food] | None = None
+    Post_workout: List[food] | None = None
+
+
+class Diet_tableUpdate(BaseModel):
+    client_id : PyObjectId | None = None
+    diet_list : List[Day] | None =  None
 
 
