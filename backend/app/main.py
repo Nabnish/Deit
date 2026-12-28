@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 import os
-from .routes import userhandeler, clienthandeler, foodhandeler , mehandeler
+from .routes import userhandeler, clienthandeler, foodhandeler , mehandeler , deithandeler
 
 
 from fastapi.security import OAuth2PasswordRequestForm 
@@ -91,3 +91,4 @@ app.include_router(userhandeler.router)
 app.include_router(clienthandeler.router)
 app.include_router(foodhandeler.router)
 app.include_router(mehandeler.router)
+app.include_router(deithandeler.router)

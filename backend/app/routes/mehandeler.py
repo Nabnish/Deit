@@ -29,3 +29,18 @@ async def get_client( request : Request , currentuser: CurrentUser):
         raise HTTPException(status_code=404 , detail="client not found")
     return result  
 
+@router.get("/diet/display/all" , response_model= List[models.Diet_table])
+async def get_dietchart(request: Request , currentuser : CurrentUser):
+    try:
+            uid = ObjectId(currentuser["_id"])
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid id")
+    client = await request.app.mongodb["Client"].find_one({"user_id": uid})
+    if not client :
+        raise HTTPException(status_code=404 , detail="client not found")
+    try:
+         cid = ObjectId(client["_id"])
+    except InvalidId:
+        raise HTTPException(status_code=400, detail="Invalid id")
+    result = await request.app.mongodb["Diet_table"].find({"client_id":cid}).to_list()
+    return result   
