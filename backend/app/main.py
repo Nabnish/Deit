@@ -16,7 +16,7 @@ from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorClient
 from datetime import datetime , date , timezone , timedelta
 import re
-
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 
@@ -47,6 +47,19 @@ async def startup_db_client(app):
 app = FastAPI(lifespan=lifespan)
 
 
+origins = [
+    
+    
+    "http://localhost:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/")
 def main():
     return {"status":"running"}
