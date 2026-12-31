@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+@theme {
+  --color-clay: #ac7d4f;
+  --color-ink: #2b2a22;
+  --color-cream: #f6edcf;
+  --color-apricot: #ffaa6e;
+  --color-forest: #24503a;
+  --color-sand: #e6d8bd;
+  --color-peach: #f8d5b0;
+  --font-sans: 'Fraunces', ui-serif, serif;
+  --font-heading: 'Caprasimo', ui-serif, serif;
+}
+
+/* Both fonts use the SIL Open Font License, which allows commercial use. Keep the OFL files with them. */
+@font-face {
+  font-family: 'Caprasimo';
+  src: url('./assets/fonts/Caprasimo-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./assets/fonts/Fraunces-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}

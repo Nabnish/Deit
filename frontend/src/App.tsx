@@ -1,13 +1,7 @@
+import Login from './pages/Login'
 
 function App() {
-
-  return (
-    <>
-     <div>
-      hellow
-     </div>
-    </>
-  )
+  return <Login />
 }
 
 export default App
